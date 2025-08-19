@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model CaseTemplate {
+  id          String   @id @default(uuid())
+  name        String   // e.g. "EB1A Petition", "Divorce Case"
+  description String?
+  fields      Json     // JSON array of field definitions (label, type, required, etc.)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // relations
+  intakes CaseIntake[]
+}
+
+model CaseIntake {
+  id            String   @id @default(uuid())
+  userId        String   // link to your user system later
+  templateId    String
+  data          Json     // JSON with user-submitted values
+  signed        Boolean  @default(false) // e-signature status
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // relations
+  template CaseTemplate @relation(fields: [templateId], references: [id])
+}
